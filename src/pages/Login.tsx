@@ -12,13 +12,13 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center p-6">
-      <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl p-8">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 flex items-center justify-center p-4 sm:p-6">
+      <div className="bg-white rounded-xl shadow-xl w-full max-w-2xl p-5 sm:p-8">
         <div className="flex items-center gap-2 mb-6">
           <div className="w-9 h-9 rounded-lg bg-amber-500 flex items-center justify-center font-bold text-slate-900">B</div>
           <span className="font-bold text-slate-900 text-lg">Bid a Bilda</span>
         </div>
-        <h1 className="text-2xl font-bold text-slate-900">Sign in to the demo</h1>
+        <h1 className="text-xl sm:text-2xl font-bold text-slate-900">Sign in to the demo</h1>
         <p className="text-slate-600 text-sm mt-1">Choose a demo user to experience the platform from that role. All data is sample data.</p>
         <div className="grid sm:grid-cols-2 gap-3 mt-6">
           {users.map(u => (
