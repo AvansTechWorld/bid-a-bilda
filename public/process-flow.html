@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Bid a Bilda — tender process flow</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #e2e8f0; }
+  body {
+    font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, "Liberation Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  #artboard {
+    width: 1800px;
+    background: #ffffff;
+    color: #0f172a;
+    overflow: hidden;
+  }
+
+  /* ---------- header ---------- */
+  .hero {
+    position: relative;
+    background: #0f172a;
+    padding: 34px 40px 30px;
+    color: #fff;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: -40% -10% auto auto;
+    width: 900px; height: 900px;
+    background: radial-gradient(circle, rgba(245,158,11,.18), transparent 62%);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(rgba(148,163,184,.08) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(148,163,184,.08) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: linear-gradient(90deg, transparent, #000 60%);
+  }
+  .hero-row { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 40px; }
+  .brand { display: flex; align-items: center; gap: 18px; }
+  .logo {
+    width: 64px; height: 64px; border-radius: 14px;
+    background: #f59e0b; color: #0f172a;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 34px; font-weight: 800; letter-spacing: -1px;
+    box-shadow: 0 8px 24px rgba(245,158,11,.35);
+  }
+  .brand h1 { font-size: 34px; line-height: 1.1; letter-spacing: -0.6px; font-weight: 750; }
+  .brand p { margin-top: 6px; font-size: 14.5px; color: #94a3b8; letter-spacing: .1px; }
+  .hero-meta { text-align: right; }
+  .hero-meta .kicker { font-size: 10px; letter-spacing: 2.4px; text-transform: uppercase; color: #fbbf24; font-weight: 700; }
+  .hero-meta .line { margin-top: 8px; font-size: 13px; color: #cbd5e1; }
+  .hero-meta .chips { margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end; }
+  .hero-meta .chip { font-size: 10.5px; padding: 4px 10px; border: 1px solid rgba(148,163,184,.35); border-radius: 999px; color: #e2e8f0; }
+  .hairline { height: 4px; background: linear-gradient(90deg, #f59e0b 0 18%, #fbbf24 18% 34%, #334155 34% 100%); }
+
+  /* ---------- body ---------- */
+  .body { padding: 30px 40px 26px; }
+  .section-top { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+  .section-title { font-size: 11px; letter-spacing: 2.2px; text-transform: uppercase; color: #b45309; font-weight: 750; }
+  .section-sub { font-size: 12px; color: #64748b; margin-top: 4px; }
+  .section-note { font-size: 10.5px; color: #94a3b8; max-width: 520px; text-align: right; line-height: 1.5; }
+
+  /* ---------- matrix ---------- */
+  .matrix {
+    display: grid;
+    grid-template-columns: 190px repeat(9, 1fr);
+    column-gap: 7px;
+    row-gap: 6px;
+  }
+  .corner {
+    display: flex; align-items: flex-end; padding: 0 0 8px 2px;
+    font-size: 9px; letter-spacing: 1.6px; text-transform: uppercase; color: #94a3b8; font-weight: 700;
+  }
+  .stage-head {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-top: 3px solid #f59e0b;
+    border-radius: 8px; padding: 8px 9px 9px; min-height: 70px;
+    display: flex; flex-direction: column;
+  }
+  .stage-top { display: flex; align-items: center; justify-content: space-between; }
+  .stage-n {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 22px; height: 22px; padding: 0 5px; border-radius: 6px;
+    background: #0f172a; color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .2px;
+  }
+  .stage-arrow { color: #cbd5e1; font-size: 17px; line-height: 1; font-weight: 700; }
+  .stage-name { margin-top: 7px; font-size: 12px; font-weight: 700; line-height: 1.25; letter-spacing: -.15px; }
+  .stage-tag { margin-top: auto; padding-top: 8px; font-size: 8.5px; letter-spacing: 1.1px; text-transform: uppercase; color: #94a3b8; font-weight: 650; }
+
+  .lane-label {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 8px; background: #f8fafc; border: 1px solid #eef2f7;
+  }
+  .lane-label .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dot); flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot) 18%, white); }
+  .lane-name { font-size: 11.5px; font-weight: 700; line-height: 1.25; letter-spacing: -.1px; }
+  .lane-sub { margin-top: 2px; font-size: 9px; color: #94a3b8; }
+
+  .cell { min-height: 74px; display: flex; }
+  .cell.empty { min-height: 74px; }
+  .card {
+    flex: 1; border: 1px solid; border-radius: 8px; padding: 8px 9px;
+    font-size: 11px; line-height: 1.38; font-weight: 600;
+    box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  }
+  .card[style*="--acc"] { border-left: 3px solid var(--acc); }
+  .card:not([style*="--acc"]) { border-left: 3px solid #f59e0b; }
+
+  .gate-label { background: #fff1f2; border-color: #fecdd3; }
+  .diamond { width: 10px; height: 10px; background: #e11d48; transform: rotate(45deg); flex: none; border-radius: 2px; }
+  .gate { flex: 1; border: 1px dashed #fda4af; background: #fff1f2; border-radius: 8px; padding: 8px 9px; display: flex; flex-direction: column; justify-content: center; }
+  .gate-q { display: flex; gap: 7px; align-items: flex-start; font-size: 10.5px; font-weight: 700; line-height: 1.32; color: #9f1239; }
+  .diamond-sm { width: 7px; height: 7px; margin-top: 3px; background: #e11d48; transform: rotate(45deg); flex: none; border-radius: 1px; }
+  .gate-fail { margin-top: 5px; font-size: 8.5px; color: #e11d48; font-weight: 650; letter-spacing: .1px; }
+
+  /* ---------- compliance strip ---------- */
+  .strip {
+    margin-top: 18px; border: 1px solid #e2e8f0; border-radius: 10px;
+    background: #f8fafc; padding: 16px 20px;
+    display: grid; grid-template-columns: 1fr 330px; gap: 22px; align-items: center;
+  }
+  .strip-kicker { font-size: 9.5px; letter-spacing: 1.8px; text-transform: uppercase; color: #b45309; font-weight: 750; }
+  .strip-title { margin-top: 5px; font-size: 13px; font-weight: 700; color: #0f172a; }
+  .checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .check {
+    display: inline-flex; align-items: center; gap: 6px; background: #fff;
+    border: 1px solid #dbe3ec; border-radius: 999px; padding: 5px 9px 5px 5px;
+    font-size: 10px; font-weight: 600; color: #334155;
+  }
+  .check-n { width: 15px; height: 15px; border-radius: 50%; background: #0f172a; color: #fff; font-size: 8px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .check-yes { color: #059669; font-size: 9px; font-weight: 800; }
+  .outcomes { display: flex; flex-direction: column; gap: 7px; }
+  .outcome { border-radius: 8px; padding: 9px 11px; font-size: 10px; line-height: 1.4; }
+  .outcome b { display: block; font-size: 9px; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 2px; }
+  .outcome.pass { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+  .outcome.fail { background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; }
+
+  /* ---------- footer ---------- */
+  .footer {
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 40px;
+    margin-top: 18px; padding-top: 14px; border-top: 1px solid #e2e8f0;
+    font-size: 9.5px; color: #94a3b8; line-height: 1.5;
+  }
+  .footer b { color: #64748b; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="artboard">
+  <div class="hero">
+    <div class="hero-row">
+      <div class="brand">
+        <div class="logo">B</div>
+        <div>
+          <h1>Bid a Bilda</h1>
+          <p>Digital tendering &amp; quotation management — end-to-end process flow</p>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <div class="kicker">Papua New Guinea · Construction procurement</div>
+        <div class="line">From planning and advertising to award, contract and audit</div>
+        <div class="chips">
+          <span class="chip">9 stages</span>
+          <span class="chip">5 actor lanes</span>
+          <span class="chip">9 control gates</span>
+          <span class="chip">Draft v1 · Dec 2026</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hairline"></div>
+
+  <div class="body">
+    <div class="section-top">
+      <div>
+        <div class="section-title">Tender lifecycle</div>
+        <div class="section-sub">Each row is an actor; each column is a stage; each gate must pass before the process advances.</div>
+      </div>
+      <div class="section-note">Every action, decision and notification is written to the immutable audit trail. Rejected bids receive reasons and a 7-day appeal window.</div>
+    </div>
+
+    <div class="matrix">
+      <div class="corner">Actor / stage</div>
+      
+    <div class="stage-head">
+      <div class="stage-top">
+        <span class="stage-n">01</span>
+        <span class="stage-arrow">›</span>
+      </div>
+      <div class="stage-name">Plan &amp; budget</div>
+      <div class="stage-tag">Draft</div>
+    </div>
+    <div class="stage-head">
+      <div class="stage-top">
+        <span class="stage-n">02</span>
+        <span class="stage-arrow">›</span>
+      </div>
+      <div class="stage-name">Approve &amp; advertise</div>
+      <div class="stage-tag">Published</div>
+    </div>
+    <div class="stage-head">
+      <div class="stage-top">
+        <span class="stage-n">03</span>
+        <span class="stage-arrow">›</span>
+      </div>
+      <div class="stage-name">Bidding window</div>
+      <div class="stage-tag">Bidding open</div>
+    </div>
+    <div class="stage-head">
+      <div class="stage-top">
+        <span class="stage-n">04</span>
+        <span class="stage-arrow">›</span>
+      </div>
+      <div class="stage-name">Close &amp; open</div>
+      <div class="stage-tag">Bids closed</div>
+    </div>
+    <div class="stage-head">
+      <div class="stage-top">
+        <span class="stage-n">05</span>
+        <span class="stage-arrow">›</span>
+      </div>
+      <div class="stage-name">Compliance screening</div>
+      <div class="stage-tag">Screened</div>
+    </div>
+    <div class="stage-head">
+      <div class="stage-top">
+        <span class="stage-n">06</span>
+        <span class="stage-arrow">›</span>
+      </div>
+      <div class="stage-name">Evaluate &amp; score</div>
+      <div class="stage-tag">Scored</div>
+    </div>
+    <div class="stage-head">
+      <div class="stage-top">
+        <span class="stage-n">07</span>
+        <span class="stage-arrow">›</span>
+      </div>
+      <div class="stage-name">Recommend &amp; approve</div>
+      <div class="stage-tag">Approval</div>
+    </div>
+    <div class="stage-head">
+      <div class="stage-top">
+        <span class="stage-n">08</span>
+        <span class="stage-arrow">›</span>
+      </div>
+      <div class="stage-name">Award &amp; notify</div>
+      <div class="stage-tag">Awarded</div>
+    </div>
+    <div class="stage-head">
+      <div class="stage-top">
+        <span class="stage-n">09</span>
+        
+      </div>
+      <div class="stage-name">Contract &amp; close-out</div>
+      <div class="stage-tag">Contract</div>
+    </div>
+      
+    <div class="lane-label" style="--dot:#0284c7">
+      <span class="dot"></span>
+      <div>
+        <div class="lane-name">Client / procuring entity</div>
+        <div class="lane-sub">Approves · publishes · awards</div>
+      </div>
+    </div>
+    <div class="cell"><div class="card" style="background:#eff6ff;border-color:#bfdbfe;color:#075985;--acc:#0284c7">Confirm scope, funding &amp; approval path</div></div><div class="cell"><div class="card" style="background:#eff6ff;border-color:#bfdbfe;color:#075985;--acc:#0284c7">Publish tender notice</div></div><div class="cell empty"></div><div class="cell empty"></div><div class="cell empty"></div><div class="cell empty"></div><div class="cell"><div class="card" style="background:#eff6ff;border-color:#bfdbfe;color:#075985;--acc:#0284c7">Approve recommendation</div></div><div class="cell"><div class="card" style="background:#eff6ff;border-color:#bfdbfe;color:#075985;--acc:#0284c7">Issue award letter</div></div><div class="cell"><div class="card" style="background:#eff6ff;border-color:#bfdbfe;color:#075985;--acc:#0284c7">Sign contract</div></div>
+  
+    <div class="lane-label" style="--dot:#7c3aed">
+      <span class="dot"></span>
+      <div>
+        <div class="lane-name">Architect / consultant</div>
+        <div class="lane-sub">Design · BoQ · clarifications</div>
+      </div>
+    </div>
+    <div class="cell"><div class="card" style="background:#f5f3ff;border-color:#ddd6fe;color:#5b21b6;--acc:#7c3aed">Design + Bill of Quantities</div></div><div class="cell"><div class="card" style="background:#f5f3ff;border-color:#ddd6fe;color:#5b21b6;--acc:#7c3aed">Clarifications &amp; addenda</div></div><div class="cell"><div class="card" style="background:#f5f3ff;border-color:#ddd6fe;color:#5b21b6;--acc:#7c3aed">Answer bidder queries</div></div><div class="cell empty"></div><div class="cell empty"></div><div class="cell empty"></div><div class="cell empty"></div><div class="cell empty"></div><div class="cell empty"></div>
+  
+    <div class="lane-label" style="--dot:#059669">
+      <span class="dot"></span>
+      <div>
+        <div class="lane-name">Suppliers &amp; contractors</div>
+        <div class="lane-sub">Quotes · sealed bids</div>
+      </div>
+    </div>
+    <div class="cell empty"></div><div class="cell empty"></div><div class="cell"><div class="card" style="background:#ecfdf5;border-color:#a7f3d0;color:#065f46;--acc:#059669">Price catalog items, build &amp; submit sealed bid</div></div><div class="cell empty"></div><div class="cell empty"></div><div class="cell empty"></div><div class="cell empty"></div><div class="cell empty"></div><div class="cell empty"></div>
+  
+    <div class="lane-label" style="--dot:#d97706">
+      <span class="dot"></span>
+      <div>
+        <div class="lane-name">Evaluation committee</div>
+        <div class="lane-sub">Opening · screening · scoring</div>
+      </div>
+    </div>
+    <div class="cell empty"></div><div class="cell empty"></div><div class="cell empty"></div><div class="cell"><div class="card" style="background:#fffbeb;border-color:#fde68a;color:#92400e;--acc:#d97706">Two-person bid opening</div></div><div class="cell"><div class="card" style="background:#fffbeb;border-color:#fde68a;color:#92400e;--acc:#d97706">Review exceptions &amp; evidence</div></div><div class="cell"><div class="card" style="background:#fffbeb;border-color:#fde68a;color:#92400e;--acc:#d97706">Technical scoring &amp; moderation</div></div><div class="cell"><div class="card" style="background:#fffbeb;border-color:#fde68a;color:#92400e;--acc:#d97706">Evaluation report &amp; recommendation</div></div><div class="cell empty"></div><div class="cell empty"></div>
+  
+    <div class="lane-label" style="--dot:#f59e0b">
+      <span class="dot"></span>
+      <div>
+        <div class="lane-name">Bid a Bilda platform</div>
+        <div class="lane-sub">Rules · security · audit</div>
+      </div>
+    </div>
+    <div class="cell"><div class="card" style="background:#0f172a;border-color:#334155;color:#e2e8f0">Budget-cap check · rule template</div></div><div class="cell"><div class="card" style="background:#0f172a;border-color:#334155;color:#e2e8f0">Tender pack v1.0 · email + SMS alerts</div></div><div class="cell"><div class="card" style="background:#0f172a;border-color:#334155;color:#e2e8f0">Sealed storage · deadline lock</div></div><div class="cell"><div class="card" style="background:#0f172a;border-color:#334155;color:#e2e8f0">Auto-close · hash verification</div></div><div class="cell"><div class="card" style="background:#0f172a;border-color:#334155;color:#e2e8f0">7 rule-based compliance checks</div></div><div class="cell"><div class="card" style="background:#0f172a;border-color:#334155;color:#e2e8f0">Price scoring · ranking</div></div><div class="cell"><div class="card" style="background:#0f172a;border-color:#334155;color:#e2e8f0">NEC pack if above K10M</div></div><div class="cell"><div class="card" style="background:#0f172a;border-color:#334155;color:#e2e8f0">Notify all bidders · pack reference</div></div><div class="cell"><div class="card" style="background:#0f172a;border-color:#334155;color:#e2e8f0">Immutable audit trail · archive</div></div>
+  
+      
+  <div class="lane-label gate-label">
+    <span class="diamond"></span>
+    <div>
+      <div class="lane-name">Control gate</div>
+      <div class="lane-sub">Pass / fail decision point</div>
+    </div>
+  </div>
+  <div class="cell"><div class="gate"><div class="gate-q"><span class="diamond-sm"></span>Funding within approved ceiling</div><div class="gate-fail">✗ return to client</div></div></div><div class="cell"><div class="gate"><div class="gate-q"><span class="diamond-sm"></span>Open at least 21 days · pack complete</div><div class="gate-fail">✗ re-advertise</div></div></div><div class="cell"><div class="gate"><div class="gate-q"><span class="diamond-sm"></span>Bid complete before deadline</div><div class="gate-fail">✗ late bid locked out</div></div></div><div class="cell"><div class="gate"><div class="gate-q"><span class="diamond-sm"></span>At least 2 valid bids</div><div class="gate-fail">✗ re-tender</div></div></div><div class="cell"><div class="gate"><div class="gate-q"><span class="diamond-sm"></span>All mandatory checks pass</div><div class="gate-fail">✗ reject &amp; notify</div></div></div><div class="cell"><div class="gate"><div class="gate-q"><span class="diamond-sm"></span>Scores moderated &amp; signed</div><div class="gate-fail">✗ re-score</div></div></div><div class="cell"><div class="gate"><div class="gate-q"><span class="diamond-sm"></span>Owner approves · NEC above K10M</div><div class="gate-fail">✗ return to committee</div></div></div><div class="cell"><div class="gate"><div class="gate-q"><span class="diamond-sm"></span>Standstill / appeal window closed</div><div class="gate-fail">✗ hold award</div></div></div><div class="cell"><div class="gate"><div class="gate-q"><span class="diamond-sm"></span>Contract lodged in register</div><div class="gate-fail">✗ escalate</div></div></div>
+
+    </div>
+
+    <div class="strip">
+      <div>
+        <div class="strip-kicker">Stage 05 · compliance screening</div>
+        <div class="strip-title">Seven automated checks decide whether a bid can be evaluated at all</div>
+        <div class="checks">
+    <div class="check">
+      <span class="check-n">1</span>
+      <span>IPA registration</span>
+      <span class="check-yes">✓</span>
+    </div>
+    <div class="check">
+      <span class="check-n">2</span>
+      <span>IRC tax clearance</span>
+      <span class="check-yes">✓</span>
+    </div>
+    <div class="check">
+      <span class="check-n">3</span>
+      <span>Financial statements</span>
+      <span class="check-yes">✓</span>
+    </div>
+    <div class="check">
+      <span class="check-n">4</span>
+      <span>Debt register</span>
+      <span class="check-yes">✓</span>
+    </div>
+    <div class="check">
+      <span class="check-n">5</span>
+      <span>National ownership</span>
+      <span class="check-yes">✓</span>
+    </div>
+    <div class="check">
+      <span class="check-n">6</span>
+      <span>Local content ≥ 50%</span>
+      <span class="check-yes">✓</span>
+    </div>
+    <div class="check">
+      <span class="check-n">7</span>
+      <span>Budget cap</span>
+      <span class="check-yes">✓</span>
+    </div></div>
+      </div>
+      <div class="outcomes">
+        <div class="outcome pass"><b>All pass</b>Bid proceeds to technical &amp; price scoring (Stage 06)</div>
+        <div class="outcome fail"><b>Any fail</b>Bid rejected · reason logged · bidder notified · 7-day appeal</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      <div><b>Regulatory alignment:</b> National Procurement Act 2018 and NPC guidelines · NEC approval above K10M · reserved tenders to K10M for national companies · 50% local content above K10M · IPA registration and IRC tax clearance · DICT ICT security standards.</div>
+      <div style="text-align:right; flex:none;"><b>Bid a Bilda</b> · demo concept for client review<br/>Prepared for AvansTechWorld · December 2026</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
